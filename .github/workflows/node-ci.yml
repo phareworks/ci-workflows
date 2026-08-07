@@ -1,0 +1,75 @@
+name: Node CI (reusable)
+
+# Reusable CI for Node/TypeScript repos. Call it from a repo like:
+#
+#   jobs:
+#     ci:
+#       uses: ralksta/ci-workflows/.github/workflows/node-ci.yml@main
+#       with:
+#         test: npm run test
+#         build: npm run build
+#
+# Each step runs only when its input is non-empty, so a repo opts into exactly
+# the checks it has. Build env vars are folded into the command string, e.g.
+#   build: DB_PATH=data/ci.db GCP_PROJECT_ID= npm run build
+
+on:
+  workflow_call:
+    inputs:
+      node-version-file:
+        description: 'Path to .nvmrc / .node-version'
+        type: string
+        default: '.nvmrc'
+      install:
+        description: 'Dependency install command'
+        type: string
+        default: 'npm ci'
+      lint:
+        description: 'Lint command (skipped if empty)'
+        type: string
+        default: ''
+      typecheck:
+        description: 'Type-check command (skipped if empty)'
+        type: string
+        default: ''
+      test:
+        description: 'Test command (skipped if empty)'
+        type: string
+        default: ''
+      build:
+        description: 'Build command, env vars may be inlined (skipped if empty)'
+        type: string
+        default: ''
+
+jobs:
+  ci:
+    name: Lint, Type-check, Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: ${{ inputs.install }}
+
+      - name: Lint
+        if: ${{ inputs.lint != '' }}
+        run: ${{ inputs.lint }}
+
+      - name: Type check
+        if: ${{ inputs.typecheck != '' }}
+        run: ${{ inputs.typecheck }}
+
+      - name: Test
+        if: ${{ inputs.test != '' }}
+        run: ${{ inputs.test }}
+
+      - name: Build
+        if: ${{ inputs.build != '' }}
+        run: ${{ inputs.build }}

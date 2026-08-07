@@ -1,0 +1,80 @@
+name: Python CI (reusable)
+
+# Reusable CI for Python repos. Call it from a repo like:
+#
+#   jobs:
+#     ci:
+#       uses: ralksta/ci-workflows/.github/workflows/python-ci.yml@main
+#       with:
+#         install: pip install -r requirements.txt && pip install -e ".[dev]"
+#         lint: ruff check .
+#         typecheck: mypy my_package
+#         test: pytest
+#
+# lint and typecheck are advisory by default (continue-on-error) — existing
+# codebases usually carry ruff/mypy debt that shouldn't block the real gate.
+# Set lint-blocking / typecheck-blocking to true once a repo is clean. The test
+# step is always blocking: it is the gate that matters.
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: 'Python version for actions/setup-python'
+        type: string
+        default: '3.11'
+      install:
+        description: 'Dependency install command'
+        type: string
+        default: 'pip install -e ".[dev]"'
+      lint:
+        description: 'Lint command, e.g. ruff check . (skipped if empty)'
+        type: string
+        default: ''
+      lint-blocking:
+        description: 'Fail the run on lint findings'
+        type: boolean
+        default: false
+      typecheck:
+        description: 'Type-check command, e.g. mypy pkg (skipped if empty)'
+        type: string
+        default: ''
+      typecheck-blocking:
+        description: 'Fail the run on type errors'
+        type: boolean
+        default: false
+      test:
+        description: 'Test command, e.g. pytest (skipped if empty). Always blocking.'
+        type: string
+        default: ''
+
+jobs:
+  ci:
+    name: Lint, Type-check & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: 'pip'
+
+      - name: Install
+        run: ${{ inputs.install }}
+
+      - name: Lint
+        if: ${{ inputs.lint != '' }}
+        run: ${{ inputs.lint }}
+        continue-on-error: ${{ !inputs.lint-blocking }}
+
+      - name: Type check
+        if: ${{ inputs.typecheck != '' }}
+        run: ${{ inputs.typecheck }}
+        continue-on-error: ${{ !inputs.typecheck-blocking }}
+
+      - name: Test
+        if: ${{ inputs.test != '' }}
+        run: ${{ inputs.test }}
