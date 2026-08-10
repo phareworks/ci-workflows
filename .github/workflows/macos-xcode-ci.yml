@@ -1,0 +1,99 @@
+name: macOS/Xcode CI (reusable)
+
+# Reusable CI for Xcode-based macOS/iOS repos. Call it from a repo like:
+#
+#   jobs:
+#     ci:
+#       uses: ralksta/ci-workflows/.github/workflows/macos-xcode-ci.yml@main
+#       with:
+#         install: brew install xcodegen
+#         generate: xcodegen generate
+#         build: xcodebuild -scheme App -destination 'platform=macOS' build
+#         test: xcodebuild -scheme App -destination 'platform=macOS' test
+#
+# Same contract as node-ci/python-ci: every step runs only when its input is
+# non-empty, so a repo opts into exactly the checks it has. Steps are plain
+# command strings — env vars may be inlined, e.g.
+#   build: CODE_SIGNING_ALLOWED=NO xcodebuild ... build
+#
+# NOTE ON COST: macOS runners bill at a 10x minute multiplier on private repos.
+# Prefer triggering the caller on pull_request only, and keep concurrency
+# cancel-in-progress on.
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: 'Runner label, e.g. macos-26 (arm64) or macos-26-intel'
+        type: string
+        default: 'macos-26'
+      xcode-version:
+        description: 'Xcode major.minor to select, e.g. 26.6 (empty = runner default)'
+        type: string
+        default: ''
+      install:
+        description: 'Tool install command, e.g. brew install xcodegen (skipped if empty)'
+        type: string
+        default: ''
+      generate:
+        description: 'Project generation command, e.g. xcodegen generate (skipped if empty)'
+        type: string
+        default: ''
+      lint:
+        description: 'Lint command, e.g. swiftlint (skipped if empty)'
+        type: string
+        default: ''
+      lint-blocking:
+        description: 'Fail the run on lint findings'
+        type: boolean
+        default: false
+      build:
+        description: 'Build command (skipped if empty)'
+        type: string
+        default: ''
+      test:
+        description: 'Test command (skipped if empty). Always blocking.'
+        type: string
+        default: ''
+      timeout-minutes:
+        description: 'Job timeout — Xcode builds are slower than Linux ones'
+        type: number
+        default: 45
+
+jobs:
+  ci:
+    name: Build & Test
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        if: ${{ inputs.xcode-version != '' }}
+        run: sudo xcode-select -switch /Applications/Xcode_${{ inputs.xcode-version }}.app
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install tools
+        if: ${{ inputs.install != '' }}
+        run: ${{ inputs.install }}
+
+      - name: Generate project
+        if: ${{ inputs.generate != '' }}
+        run: ${{ inputs.generate }}
+
+      - name: Lint
+        if: ${{ inputs.lint != '' }}
+        run: ${{ inputs.lint }}
+        continue-on-error: ${{ !inputs.lint-blocking }}
+
+      - name: Build
+        if: ${{ inputs.build != '' }}
+        run: ${{ inputs.build }}
+
+      - name: Test
+        if: ${{ inputs.test != '' }}
+        run: ${{ inputs.test }}

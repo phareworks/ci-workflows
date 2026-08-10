@@ -48,6 +48,30 @@ jobs:
 `lint-blocking` / `typecheck-blocking` to `true` once a repo is clean. `test` is
 always the blocking gate.
 
+## macOS / Xcode
+
+```yaml
+jobs:
+  ci:
+    uses: ralksta/ci-workflows/.github/workflows/macos-xcode-ci.yml@main
+    with:
+      install: brew install xcodegen
+      generate: xcodegen generate
+      build: xcodebuild -scheme App -destination 'platform=macOS' build
+      test: xcodebuild -scheme App -destination 'platform=macOS' test
+```
+
+Runs on `macos-26` (arm64) by default; set `runs-on` for another image and
+`xcode-version` (e.g. `26.6`) to pin a toolchain instead of the runner default.
+`install` and `generate` cover the pre-build steps an Xcode repo usually needs
+(Homebrew tools, XcodeGen/Tuist project generation). `lint` is advisory unless
+`lint-blocking: true`; `test` is the blocking gate. Default job timeout is 45
+minutes because Xcode builds are far slower than the Linux ones.
+
+**Cost:** macOS runners bill at a **10x** minute multiplier on private repos —
+2 000 included minutes are ~200 macOS minutes. Trigger the caller on
+`pull_request` only unless a repo really needs post-merge runs.
+
 ## Versioning
 
 Callers pin `@main` today. For reproducibility you can pin a tag or commit SHA
@@ -58,3 +82,4 @@ Callers pin `@main` today. For reproducibility you can pin a tag or commit SHA
 - `finance-dash` (node)
 - `immich-refiner` (node)
 - `arcade-video-scanner` (python)
+- `immich-mac` (macos/xcode)
