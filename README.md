@@ -1,6 +1,6 @@
 # ci-workflows
 
-Reusable GitHub Actions workflows (`workflow_call`) shared across ralksta repos,
+Reusable GitHub Actions workflows (`workflow_call`) shared across phareworks repos,
 so CI is defined once and consumed as a thin caller in each repo.
 
 ## Node / TypeScript
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ci:
-    uses: ralksta/ci-workflows/.github/workflows/node-ci.yml@main
+    uses: phareworks/ci-workflows/.github/workflows/node-ci.yml@main
     with:
       lint: npm run lint
       typecheck: npx tsc --noEmit
@@ -36,7 +36,7 @@ Build-time env vars are inlined into the command, e.g.
 ```yaml
 jobs:
   ci:
-    uses: ralksta/ci-workflows/.github/workflows/python-ci.yml@main
+    uses: phareworks/ci-workflows/.github/workflows/python-ci.yml@main
     with:
       install: pip install -r requirements.txt && pip install -e ".[dev]"
       lint: ruff check .
@@ -53,7 +53,7 @@ always the blocking gate.
 ```yaml
 jobs:
   ci:
-    uses: ralksta/ci-workflows/.github/workflows/macos-xcode-ci.yml@main
+    uses: phareworks/ci-workflows/.github/workflows/macos-xcode-ci.yml@main
     with:
       install: brew install xcodegen
       generate: xcodegen generate
