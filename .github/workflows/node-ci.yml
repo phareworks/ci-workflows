@@ -4,7 +4,7 @@ name: Node CI (reusable)
 #
 #   jobs:
 #     ci:
-#       uses: ralksta/ci-workflows/.github/workflows/node-ci.yml@main
+#       uses: phareworks/ci-workflows/.github/workflows/node-ci.yml@main
 #       with:
 #         test: npm run test
 #         build: npm run build
