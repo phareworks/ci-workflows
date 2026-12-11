@@ -4,7 +4,7 @@ name: macOS/Xcode CI (reusable)
 #
 #   jobs:
 #     ci:
-#       uses: ralksta/ci-workflows/.github/workflows/macos-xcode-ci.yml@main
+#       uses: phareworks/ci-workflows/.github/workflows/macos-xcode-ci.yml@main
 #       with:
 #         install: brew install xcodegen
 #         generate: xcodegen generate
