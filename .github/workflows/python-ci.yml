@@ -4,7 +4,7 @@ name: Python CI (reusable)
 #
 #   jobs:
 #     ci:
-#       uses: ralksta/ci-workflows/.github/workflows/python-ci.yml@main
+#       uses: phareworks/ci-workflows/.github/workflows/python-ci.yml@main
 #       with:
 #         install: pip install -r requirements.txt && pip install -e ".[dev]"
 #         lint: ruff check .
